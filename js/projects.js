@@ -170,7 +170,7 @@ export const PROJECTS = [
         cover: 'covers/joyband.jpg',
         cardCover: 'covers/joyband-card.jpg',
         coverAlt: 'JoyBand, a black screenless wristband with Joy\'s glowing orb and the life-os mark along the strap',
-        viewer: { model: 'models/joyband/joyband.glb?v=20261203', title: 'Inside the band' },
+        viewer: { model: 'models/joyband/joyband.glb?v=20261203c', title: 'Inside the band' },
         tags: ['nRF9151', 'LTE-M', 'KiCad', 'Fusion', 'Voice AI'],
         facts: [
             ['Role', 'Designer'],
@@ -193,7 +193,7 @@ export const PROJECTS = [
                     'The orb: frosted polycarbonate over a diffuser ring and two LEDs (red and amber), framed by a zirconia ceramic bezel and sealed to the strap by a silicone collar.',
                     'Haptics: an 8 mm coin LRA driven by a DRV2605L, for quiet taps instead of sound.',
                     'Clasp: a nylon (PA12) stud and an FKM keeper loop, with no metal buckle near the antenna.',
-                    'Finish: the life-os mark debossed along the strap, in three colorways: Stealth, Bone and Signal.',
+                    'Finish: the life-os mark debossed along the strap, in five colorways (Stealth, Bone, Signal, Rose and Burgundy), each in a matte or gloss finish.',
                 ],
             },
             {
@@ -214,7 +214,7 @@ export const PROJECTS = [
         ],
         gallery: [
             { src: 'story/joyband/assembled.jpg', alt: 'JoyBand in Stealth: a black strap with Joy\'s glowing orb in a champagne ceramic bezel and the life-os mark along the strap' },
-            { src: 'story/joyband/colorways.jpg', alt: 'JoyBand in three colorways: Stealth (black with bronze), Bone (white with charcoal) and Signal (black with red)' },
+            { src: 'story/joyband/colorways.jpg', alt: 'JoyBand in five colorways: Stealth (black with bronze), Bone (white with charcoal), Signal (black with red), Rose (pink with cream) and Burgundy (burgundy with gold)' },
             { src: 'story/joyband/xray.jpg', alt: 'X-ray view of JoyBand showing the orb, board, speaker, haptic motor and antenna inside' },
             { src: 'story/joyband/exploded.jpg', alt: 'Exploded view of JoyBand with the orb and electronics lifted out of the strap' },
         ],

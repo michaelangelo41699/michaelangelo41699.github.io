@@ -11,7 +11,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 // Finishes by Fusion material name (the file only stores flat colors)
 const FINISH = {
     Joy_black_LSR: { color: '#1d1d21', roughness: 0.78, metalness: 0, sheen: 0.4 },
-    Joy_black_Accent: { color: '#0b0b0d', roughness: 0.35, metalness: 0, clearcoat: 0.6 },
+    // Strap and housings default to matte, soft-touch finishes; "gloss" holds the polished alternative
+    Joy_black_Accent: { color: '#0f0f11', roughness: 0.86, metalness: 0, sheen: 0.25, gloss: { color: '#0b0b0d', roughness: 0.35, sheen: 0, clearcoat: 0.6 } },
     Joy_black_PC: { color: '#141416', roughness: 0.45, metalness: 0 },
     'Plastic_-_Glossy_(Green)': { color: '#3f8f45', roughness: 0.3, metalness: 0 },
     'Stainless_Steel_-_Satin': { color: '#c9ccd1', roughness: 0.35, metalness: 1 },
@@ -19,10 +20,13 @@ const FINISH = {
     'Gold_-_Polished': { color: '#f2d27a', roughness: 0.15, metalness: 1 },
     'Gold_-_Polished_1': { color: '#f2d27a', roughness: 0.15, metalness: 1 },
     'Steel_-_Satin': { color: '#a3a6ab', roughness: 0.4, metalness: 1 },
-    'Silicone_(White)': { color: '#e7e2d8', roughness: 0.8, metalness: 0, sheen: 0.5 },
+    'Silicone_(White)': { color: '#b3ac9f', roughness: 0.88, metalness: 0, sheen: 0.12, gloss: { roughness: 0.5, sheen: 0, clearcoat: 0.35 } },
     'Plastic_-_Matte_(Gray)': { color: '#9c9c9f', roughness: 0.7, metalness: 0 },
-    JoyBand_PC_Stealth: { color: '#2a2a2f', roughness: 0.5, metalness: 0 },
-    JoyBand_FKM_Stealth: { color: '#2a2a2f', roughness: 0.75, metalness: 0, sheen: 0.3 },
+    Silicone_Rose: { color: '#e39aab', roughness: 0.88, metalness: 0, sheen: 0.15, gloss: { roughness: 0.45, sheen: 0, clearcoat: 0.4 } },
+    Silicone_Burgundy: { color: '#5c1824', roughness: 0.86, metalness: 0, sheen: 0.25, gloss: { roughness: 0.35, sheen: 0, clearcoat: 0.6 } },
+    PA12_Cream: { color: '#e6ddcf', roughness: 0.75, metalness: 0, gloss: { roughness: 0.4 } },
+    JoyBand_PC_Stealth: { color: '#2a2a2f', roughness: 0.82, metalness: 0, gloss: { roughness: 0.5 } },
+    JoyBand_FKM_Stealth: { color: '#2a2a2f', roughness: 0.88, metalness: 0, sheen: 0.25, gloss: { roughness: 0.6, sheen: 0.1 } },
     JoyBand_Diffuser_Frosted: { color: '#f4eee6', roughness: 0.6, metalness: 0 },
     JoyBand_LED_Red: { color: '#c4352a', roughness: 0.35, metalness: 0, glow: '#ff3b24', glowLevel: 0.8 },
     JoyBand_LED_Amber: { color: '#ff9628', roughness: 0.35, metalness: 0, glow: '#ff9628', glowLevel: 0.8 },
@@ -37,24 +41,37 @@ const ORB_FINISH = { color: '#d9a88e', roughness: 0.5, metalness: 0, clearcoat: 
 // Logo inks and the zirconia bezel are non-metallic by design (nothing metal near the antenna),
 // so the colorways use ink and ceramic finishes rather than polished metal
 const COLORWAY_FINISH = {
-    Ink_Bronze: { color: '#c9a46a', roughness: 0.45, metalness: 0.15, clearcoat: 0.3 },
-    Ink_Charcoal: { color: '#2a2a2f', roughness: 0.6, metalness: 0 },
-    Ink_Red: { color: '#c4352a', roughness: 0.5, metalness: 0 },
-    Ceramic_Champagne: { color: '#d6bf8e', roughness: 0.22, metalness: 0, clearcoat: 1 },
-    Ceramic_Gray: { color: '#9c9c9f', roughness: 0.3, metalness: 0, clearcoat: 1 },
-    Ceramic_Black: { color: '#101012', roughness: 0.2, metalness: 0, clearcoat: 1 }
+    Ink_Bronze: { color: '#c9a46a', roughness: 0.8, metalness: 0, gloss: { roughness: 0.45, clearcoat: 0.3 } },
+    Ink_Charcoal: { color: '#2a2a2f', roughness: 0.85, metalness: 0, gloss: { roughness: 0.5, clearcoat: 0.3 } },
+    Ink_Red: { color: '#c4352a', roughness: 0.8, metalness: 0, gloss: { roughness: 0.45, clearcoat: 0.3 } },
+    Ink_Cream: { color: '#efe8dc', roughness: 0.8, metalness: 0, gloss: { roughness: 0.45, clearcoat: 0.3 } },
+    Ink_Gold: { color: '#d4b06e', roughness: 0.8, metalness: 0, gloss: { roughness: 0.45, clearcoat: 0.3 } },
+    // Bezels are satin ceramic: a soft sheen that frames the orb without competing with it
+    Ceramic_Bronze: { color: '#4a3c28', roughness: 0.45, metalness: 0, clearcoat: 0.3, gloss: { roughness: 0.22, clearcoat: 1 } },
+    Ceramic_Gray: { color: '#9c9c9f', roughness: 0.45, metalness: 0, clearcoat: 0.3, gloss: { roughness: 0.22, clearcoat: 1 } },
+    Ceramic_Black: { color: '#101012', roughness: 0.45, metalness: 0, clearcoat: 0.3, gloss: { roughness: 0.22, clearcoat: 1 } },
+    Ceramic_Cream: { color: '#d9d0c2', roughness: 0.45, metalness: 0, clearcoat: 0.3, gloss: { roughness: 0.22, clearcoat: 1 } },
+    Ceramic_Gold: { color: '#8c6d3a', roughness: 0.45, metalness: 0, clearcoat: 0.3, gloss: { roughness: 0.22, clearcoat: 1 } }
 };
 
-// Colorways only change the parts you see: strap, logo ink, bezel and the antenna jumper
+// Colorways only change the parts you see: strap, keeper loop, clasp stud, logo ink, bezel and the antenna jumper.
+// Every colorway lists every one of those parts, so switching never leaves a part from the previous colorway behind.
+const BASE_PARTS = { Keeper_Loop_FKM: 'JoyBand_FKM_Stealth', Clasp_Stud_PA12: 'JoyBand_PC_Stealth', Antenna_Feed_Jumper: 'JoyBand_FKM_Stealth' };
 export const COLORWAYS = [
     { id: 'stealth', label: 'Stealth', swatch: ['#0b0b0d', '#c9a46a'],
-        parts: { LSR_Band_Body: 'Joy_black_Accent', Brand_Lockup_Ink: 'Ink_Bronze', Bezel_Zirconia: 'Ceramic_Champagne', Antenna_Feed_Jumper: 'JoyBand_FKM_Stealth' } },
-    { id: 'bone', label: 'Bone', swatch: ['#e7e2d8', '#2a2a2f'],
-        parts: { LSR_Band_Body: 'Silicone_(White)', Brand_Lockup_Ink: 'Ink_Charcoal', Bezel_Zirconia: 'Ceramic_Gray', Antenna_Feed_Jumper: 'JoyBand_FKM_Stealth' } },
+        parts: { ...BASE_PARTS, LSR_Band_Body: 'Joy_black_Accent', Brand_Lockup_Ink: 'Ink_Bronze', Bezel_Zirconia: 'Ceramic_Bronze' } },
+    { id: 'bone', label: 'Bone', swatch: ['#d9d3c7', '#2a2a2f'],
+        parts: { ...BASE_PARTS, LSR_Band_Body: 'Silicone_(White)', Brand_Lockup_Ink: 'Ink_Charcoal', Bezel_Zirconia: 'Ceramic_Gray' } },
     { id: 'signal', label: 'Signal', swatch: ['#0b0b0d', '#c4352a'],
-        parts: { LSR_Band_Body: 'Joy_black_Accent', Brand_Lockup_Ink: 'Ink_Red', Bezel_Zirconia: 'Ceramic_Black', Antenna_Feed_Jumper: 'Steel_-_Satin' } }
+        parts: { ...BASE_PARTS, LSR_Band_Body: 'Joy_black_Accent', Brand_Lockup_Ink: 'Ink_Red', Bezel_Zirconia: 'Ceramic_Black', Antenna_Feed_Jumper: 'Steel_-_Satin' } },
+    { id: 'rose', label: 'Rose', swatch: ['#e39aab', '#efe8dc'],
+        parts: { ...BASE_PARTS, LSR_Band_Body: 'Silicone_Rose', Keeper_Loop_FKM: 'Silicone_Rose', Clasp_Stud_PA12: 'PA12_Cream', Brand_Lockup_Ink: 'Ink_Cream', Bezel_Zirconia: 'Ceramic_Cream' } },
+    { id: 'burgundy', label: 'Burgundy', swatch: ['#5c1824', '#d4b06e'],
+        parts: { ...BASE_PARTS, LSR_Band_Body: 'Silicone_Burgundy', Keeper_Loop_FKM: 'Silicone_Burgundy', Brand_Lockup_Ink: 'Ink_Gold', Bezel_Zirconia: 'Ceramic_Gold' } }
 ];
-const finishFor = (name) => COLORWAY_FINISH[name] || FINISH[name] || {};
+const finishFor = (name) => (name === 'ORB' ? ORB_FINISH : COLORWAY_FINISH[name] || FINISH[name] || {});
+
+const SURFACES = [['matte', 'Matte'], ['gloss', 'Gloss']];
 
 // What each CAD part is. "shell" parts turn see-through in X-ray and Exploded.
 const PARTS = {
@@ -104,8 +121,10 @@ const key = (name) => String(name).replace(/[^A-Za-z0-9_]/g, '');
 
 const MODES = [['assembled', 'Assembled'], ['xray', 'X-ray'], ['exploded', 'Exploded']];
 
-// Copies a finish onto a material; the glow becomes the material's resting emissive
-function applyFinish(m, f) {
+// Copies a finish onto a material; the glow becomes the material's resting emissive.
+// With the gloss surface, a finish's "gloss" values replace its matte ones.
+function applyFinish(m, base, surface = 'matte') {
+    const f = surface === 'gloss' && base.gloss ? { ...base, ...base.gloss } : base;
     m.color.set(f.color || '#888');
     m.roughness = f.roughness ?? 0.5;
     m.metalness = f.metalness ?? 0;
@@ -116,7 +135,7 @@ function applyFinish(m, f) {
     m.emissive.copy(m.userData.glow);
 }
 
-export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = false, colorway = 'stealth' } = {}) {
+export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = false, colorway = 'stealth', surface = 'matte' } = {}) {
     host.innerHTML = `
         <div class="jb-stage">
             <canvas class="jb-canvas" aria-label="Interactive 3D model of JoyBand"></canvas>
@@ -124,8 +143,11 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
                 ${MODES.map(([id, label], i) => `<button type="button" data-mode="${id}" aria-pressed="${i === 0}">${label}</button>`).join('')}
             </div>
             <div class="jb-colors" role="group" aria-label="Colorway">
-                ${COLORWAYS.map((c) => `<button type="button" data-color="${c.id}" aria-pressed="${c.id === colorway}" title="${c.label}">
-                    <span class="jb-swatch" style="background:linear-gradient(135deg, ${c.swatch[0]} 0 55%, ${c.swatch[1]} 55% 100%)"></span>${c.label}</button>`).join('')}
+                ${COLORWAYS.map((c) => `<button type="button" data-color="${c.id}" aria-pressed="${c.id === colorway}" title="${c.label}" aria-label="${c.label}">
+                    <span class="jb-swatch" style="background:linear-gradient(135deg, ${c.swatch[0]} 0 55%, ${c.swatch[1]} 55% 100%)"></span><span class="jb-label">${c.label}</span></button>`).join('')}
+            </div>
+            <div class="jb-surface" role="group" aria-label="Finish">
+                ${SURFACES.map(([id, label]) => `<button type="button" data-surface="${id}" aria-pressed="${id === surface}">${label}</button>`).join('')}
             </div>
             <p class="jb-hint">Drag to rotate · Scroll to zoom · Click a part</p>
             <div class="jb-info" aria-live="polite">
@@ -188,7 +210,8 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
                 const mat = new THREE.MeshPhysicalMaterial({
                     sheenColor: new THREE.Color('#555'), side: THREE.DoubleSide, transparent: !!p.shell
                 });
-                applyFinish(mat, id === 'Orb_Frosted_PC' ? ORB_FINISH : finishFor(m.name));
+                mat.userData.finishKey = id === 'Orb_Frosted_PC' ? 'ORB' : m.name;
+                applyFinish(mat, finishFor(mat.userData.finishKey), surface);
                 return mat;
             });
             o.material = Array.isArray(o.material) ? list : list[0];
@@ -245,10 +268,25 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
         parts.forEach((p) => {
             const name = cw.parts[p.id];
             if (!name) return;
-            p.mats.forEach((m) => { applyFinish(m, finishFor(name)); m.emissive.copy(glowOf(p, m)); });
+            p.mats.forEach((m) => { m.userData.finishKey = name; });
         });
+        refreshFinishes();
     }
     host.querySelectorAll('[data-color]').forEach((b) => b.addEventListener('click', () => setColorway(b.dataset.color)));
+
+    // Matte or gloss: the same colors, with a soft-touch or polished surface
+    function setSurface(id) {
+        surface = id;
+        host.querySelectorAll('[data-surface]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.surface === id)));
+        refreshFinishes();
+    }
+    function refreshFinishes() {
+        parts.forEach((p) => p.mats.forEach((m) => {
+            applyFinish(m, finishFor(m.userData.finishKey), surface);
+            m.emissive.copy(glowOf(p, m));
+        }));
+    }
+    host.querySelectorAll('[data-surface]').forEach((b) => b.addEventListener('click', () => setSurface(b.dataset.surface)));
 
     function setMode(m) {
         mode = m;
