@@ -160,6 +160,63 @@ export const PROJECTS = [
         links: [],
     },
     {
+        id: 'JOYBAND',
+        title: 'JoyBand',
+        kicker: 'Concept wearable · Hardware & systems design',
+        hook: 'A screenless, phone-free band that puts Joy on your wrist.',
+        headline: '“Difference is, you never have to take your eyes off life.”',
+        accent: '#7cf2d0',
+        region: [0.0, -0.18, 0.16],
+        cover: 'covers/joyband.jpg',
+        cardCover: 'covers/joyband-card.jpg',
+        coverAlt: 'JoyBand, a black screenless wristband with three modules along the strap',
+        viewer: { model: 'models/joyband/joyband.glb', title: 'Inside the band' },
+        tags: ['nRF9151', 'LTE-M', 'KiCad', 'Fusion', 'Voice AI'],
+        facts: [
+            ['Role', 'Designer'],
+            ['Status', 'Engineering concept'],
+            ['Connectivity', 'LTE-M / NB-IoT, no phone'],
+            ['Interface', 'Voice + one tap'],
+        ],
+        intro: 'JoyBand is a minimalist, screenless wearable that puts Joy, my cloud-hosted voice assistant, directly on your wrist. Joy is about living with less screen time: focusing on yourself, your surroundings and the people around you. The band has no screen, yet it\'s designed to do on your behalf what you\'d normally pick up a phone to do. Leave the phone behind, tap the band, and talk.',
+        sections: [
+            {
+                heading: 'How it works',
+                text: 'A flush 4 mm snap dome is the only button. Pressing it wakes the nRF9151 from deep sleep, where it spends about 99% of its time to save battery. The band connects directly to the cell network, plays a soft ready chime and streams your voice to Joy, then plays her spoken reply through an 8 mm speaker and goes back to sleep. Heavier work, such as documents, plans and research, happens in the cloud and lands on Joy\'s Desk on your computer for later.',
+            },
+            {
+                heading: 'Inside the band',
+                items: [
+                    'VOICE: an 8 mm speaker with a MAX98357A amplifier and a PDM MEMS microphone, sealed behind ePTFE membranes for water resistance.',
+                    'CORE: the nRF9151 cellular and GNSS module on a 0.6 mm board, with a flex antenna running along the strap.',
+                    'ENERGY: a curved 2.5 × 18 × 30 mm LiPo. Two NdFeB magnets snap a charger onto flush gold pogo pads, which also double as the programming and debug interface, so the band needs no USB-C port.',
+                    'Buckle: a polycarbonate frame with a black-oxide stainless prong.',
+                ],
+            },
+            {
+                heading: 'What it\'s designed to do',
+                items: [
+                    'Get your desk ready: "I\'ll be at my desk in five minutes. Open VS Code on the compiler branch and close last night\'s tabs."',
+                    'Plan without a screen: ask for a 14-day study sprint during a run. Joy builds it in the cloud, and it\'s waiting on your Desk when you get home. Later, ask "When is Problem Set 7 due?" and hear just the answer.',
+                    'Make calls for you: Joy can phone a shop, ask about stock and book an appointment, then confirm on your wrist.',
+                    'Nudge you at the right moment: built-in GPS lets Joy notice when your location pulls against your own goals, and check in by voice.',
+                    'Respect your agency: for a task, you choose: "handle it for me", or "I\'ve got this", after which Joy checks back later to make sure it happened.',
+                    'Adapt to how you sound: the microphone picks up the cadence and tone of your voice. When Joy hears fatigue or strain, she shifts to a gentler coaching style, guided by which styles have actually helped you before.',
+                ],
+            },
+            {
+                heading: 'Status',
+                text: 'An engineering-grade concept: system architecture, a verified BOM, KiCad schematics and 3D CAD. It\'s the blueprint for a Version 1 hardware prototype, not a manufactured device.',
+            },
+        ],
+        gallery: [
+            { src: 'story/joyband/assembled.jpg', alt: 'JoyBand assembled, seen from the back of the strap' },
+            { src: 'story/joyband/xray.jpg', alt: 'X-ray view of JoyBand showing the board, speaker, microphone, battery and antenna inside' },
+            { src: 'story/joyband/exploded.jpg', alt: 'Exploded view of JoyBand with the electronics pulled out of the strap' },
+        ],
+        links: [],
+    },
+    {
         id: 'GUARDIAN',
         title: 'Shield-AI',
         kicker: 'Behavioral awareness · Lead Developer',
@@ -364,8 +421,10 @@ export function renderCaseStudy(p) {
                 </div>
             </header>
             <dl class="case-facts">${facts}</dl>
+            ${p.headline ? `<p class="case-headline">${esc(p.headline)}</p>` : ''}
             <div class="case-body">
                 <p class="case-intro">${esc(p.intro)}</p>
+                ${p.viewer ? `<section class="case-viewer-wrap"><h3>${esc(p.viewer.title || 'In 3D')}</h3><div class="jb-viewer" data-model="${p.viewer.model}"></div></section>` : ''}
                 ${story}
                 ${sections}
                 ${gallery}

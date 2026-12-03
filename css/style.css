@@ -1667,3 +1667,82 @@ canvas {
 @media (max-width: 768px) {
     #ui-menu button { font-size: 13px; margin: 0 2px; padding-left: 4px; padding-right: 4px; }
 }
+
+/* ============================= */
+/* PROJECT HEADLINE + 3D VIEWER  */
+/* ============================= */
+.case-headline {
+    margin: 0;
+    padding: 34px 36px 6px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(26px, 3.2vw, 44px);
+    line-height: 1.2;
+    text-align: center;
+    background: linear-gradient(100deg, #ffffff 15%, var(--accent, #99ccff) 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.case-viewer-wrap { margin: 6px 0 30px; }
+.jb-stage {
+    position: relative;
+    height: min(62vh, 560px);
+    min-height: 360px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 40%, #121722 0%, #07090d 75%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.jb-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.jb-canvas:active { cursor: grabbing; }
+.jb-modes {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(5, 7, 11, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(6px);
+}
+.jb-modes button {
+    padding: 8px 16px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.75);
+    background: none;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.jb-modes button[aria-pressed="true"] { color: #06150f; background: var(--accent, #7cf2d0); font-weight: bold; }
+.jb-modes button:focus-visible { outline: 2px solid var(--accent, #7cf2d0); outline-offset: 2px; }
+.jb-hint { position: absolute; top: 64px; left: 0; right: 0; max-width: none; margin: 0; text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.45); pointer-events: none; }
+.jb-info {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    box-sizing: border-box;
+    width: min(340px, calc(100% - 32px));
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(5, 7, 11, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 3px solid var(--accent, #7cf2d0);
+    backdrop-filter: blur(6px);
+}
+.jb-module { margin: 0 0 4px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent, #7cf2d0); }
+.jb-name { margin: 0 0 6px; font-size: 17px; color: #fff; }
+.jb-text { max-width: none; margin: 0; font-size: 13.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
+@media (max-width: 768px) {
+    .case-headline { padding: 26px 18px 4px; }
+    .jb-stage { height: 70vh; min-height: 420px; }
+    .jb-modes button { padding: 8px 12px; }
+    .jb-hint { display: none; }
+}
+/* The project page's paragraph width limit shouldn't apply inside the 3D viewer */
+.case-body .jb-stage p { max-width: none; }
+.case-body .jb-stage .jb-hint { margin: 0; }

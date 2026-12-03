@@ -48,6 +48,14 @@ export const ABOUT = {
             project: 'NEUROMORPHIC'
         },
         {
+            when: '2026',
+            title: 'JoyBand',
+            role: 'Designer \u00b7 Concept wearable',
+            text: 'A screenless, phone-free band that puts Joy on your wrist. Difference is, you never have to take your eyes off life.',
+            glow: 'JOYBAND',
+            project: 'JOYBAND'
+        },
+        {
             when: 'Now',
             title: 'F.O.R.G.E. filament winder',
             role: 'Software Lead',

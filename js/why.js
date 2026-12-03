@@ -55,7 +55,7 @@ export const WHY = {
         },
         {
             label: 'Why it matters to me',
-            glow: ['FORGE', 'NEUROMORPHIC', 'JOY', 'GUARDIAN', 'ALEXANDRIA', 'PORTFOLIO'],
+            glow: ['FORGE', 'NEUROMORPHIC', 'JOY', 'JOYBAND', 'GUARDIAN', 'ALEXANDRIA', 'PORTFOLIO'],
             paras: ['I’ve watched people being told what to think, what to buy, and who to be against, my whole life. I’m betting that every person can become better through self-awareness, and that they should own it, not rent it from someone who profits from it.'],
             closing: 'Stop prompting. Start living.'
         }

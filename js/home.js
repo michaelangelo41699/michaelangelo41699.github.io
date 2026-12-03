@@ -16,7 +16,7 @@ export const HOME = {
     stats: [
         { value: '2015', label: 'building software since' },
         { value: '100+', label: 'clients served' },
-        { value: '6', label: 'projects to explore' }
+        { value: '7', label: 'projects to explore' }
     ]
 };
 
