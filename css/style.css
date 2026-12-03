@@ -1796,6 +1796,60 @@ canvas {
     .jb-colors { top: 62px; bottom: auto; right: auto; left: 50%; transform: translateX(-50%); }
     .jb-surface { top: 110px; bottom: auto; right: auto; left: 50%; transform: translateX(-50%); }
 }
+/* Talk to Joy: tap the orb or this button for a short voice conversation */
+.jb-talk {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px 8px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #fff;
+    background: rgba(255, 74, 28, 0.16);
+    border: 1px solid rgba(255, 122, 26, 0.6);
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+}
+.jb-talk:hover { background: rgba(255, 74, 28, 0.28); }
+.jb-talk:focus-visible { outline: 2px solid #ff7a1a; outline-offset: 2px; }
+.jb-talk-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff5a24; box-shadow: 0 0 10px #ff5a24; }
+.jb-talk[data-state="live"] { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.4); }
+.jb-talk[data-state="live"] .jb-talk-dot { animation: jb-talk-pulse 1.2s ease-in-out infinite; }
+.jb-talk[data-state="connecting"] .jb-talk-dot { animation: jb-talk-pulse 0.6s ease-in-out infinite; }
+@keyframes jb-talk-pulse { 50% { opacity: 0.35; } }
+.jb-talk-panel {
+    display: none;
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    box-sizing: border-box;
+    width: min(360px, calc(100% - 32px));
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(5, 7, 11, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 3px solid #ff7a1a;
+    backdrop-filter: blur(6px);
+}
+.jb-talk-panel .jb-module { color: #ff9a4a; }
+.jb-talk-joy { margin: 0 0 6px; font-size: 15px; line-height: 1.45; color: #fff; }
+.jb-talk-you { margin: 0 0 8px; font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, 0.6); }
+.jb-talk-you:empty, .jb-talk-joy:empty { display: none; }
+.jb-talk-note { margin: 0; font-size: 11px; line-height: 1.4; color: rgba(255, 255, 255, 0.45); }
+.jb-talking .jb-info { display: none; }
+.jb-talking .jb-talk-panel { display: block; }
+.jb-talk-challenge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.jb-talk-challenge:empty { display: none; }
+@media (max-width: 768px) {
+    .jb-talk { top: 158px; right: auto; left: 50%; transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .jb-talk-dot { animation: none !important; }
+}
 /* Narrower viewers show the colorways as swatches only (each button keeps its name for screen readers and on hover) */
 @media (max-width: 1000px) {
     .jb-colors button { padding: 5px; }

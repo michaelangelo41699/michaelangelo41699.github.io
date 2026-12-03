@@ -135,7 +135,23 @@ function applyFinish(m, base, surface = 'matte') {
     m.emissive.copy(m.userData.glow);
 }
 
-export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = false, colorway = 'stealth', surface = 'matte' } = {}) {
+// Parts that make up the orb; tapping any of them talks to Joy when the demo is on
+const ORB_PARTS = new Set(['Orb_Frosted_PC', 'Bezel_Zirconia', 'Diffuser_Frosted_PC', 'LSR_Orb_Seal_Boot']);
+
+// How bright the orb glows in each of Joy's states (level is live mic or voice loudness, 0..1)
+function orbGlow(state, level, now) {
+    switch (state) {
+        case 'connecting': return 0.35 + 0.25 * Math.sin(now * 0.008);
+        case 'listening': return 1.1 + 1.4 * level;
+        case 'thinking': return 0.75 + 0.35 * Math.sin(now * 0.006);
+        case 'speaking': return 0.95 + 1.8 * level;
+        case 'ambient': return 0.95 + 0.1 * Math.sin(now * 0.002);
+        default: return 0.7 + 0.3 * Math.sin(now * 0.0016); // dormant: slow breathing at rest
+    }
+}
+const LISTENING_TINT = new THREE.Color('#ff7a1a');
+
+export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = false, colorway = 'stealth', surface = 'matte', talk = null } = {}) {
     host.innerHTML = `
         <div class="jb-stage">
             <canvas class="jb-canvas" aria-label="Interactive 3D model of JoyBand"></canvas>
@@ -308,11 +324,32 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
         ray.setFromCamera(ndc, camera);
         const hits = ray.intersectObjects(parts.map((p) => p.mesh), false);
         const find = (h) => parts.find((p) => p.mesh === h.object);
+        // Tapping the orb on the assembled band talks to Joy (when the demo is available)
+        if (orbPress && mode === 'assembled' && hits.length && ORB_PARTS.has(find(hits[0]).id)) {
+            orbPress();
+            return;
+        }
         let hit = null;
         if (mode !== 'assembled') { const inner = hits.find((h) => !find(h).shell); hit = inner && find(inner); }
         if (!hit && hits.length) hit = find(hits[0]);
         select(hit === selected ? null : hit || null);
     });
+
+    // Show a pointer over the orb when it can be tapped
+    let hoverAt = 0;
+    canvas.addEventListener('pointermove', (e) => {
+        if (!orbPress || mode !== 'assembled' || e.buttons || performance.now() - hoverAt < 80) return;
+        hoverAt = performance.now();
+        const r = canvas.getBoundingClientRect();
+        ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+        ray.setFromCamera(ndc, camera);
+        const first = ray.intersectObjects(parts.map((p) => p.mesh), false)[0];
+        const part = first && parts.find((p) => p.mesh === first.object);
+        canvas.style.cursor = part && ORB_PARTS.has(part.id) ? 'pointer' : '';
+    });
+
+    // Joy's state, shown on the orb while someone is talking to her
+    let orbState = 'dormant', orbLevel = 0, orbPress = null;
 
     // Size the canvas to its box
     const resize = () => {
@@ -340,10 +377,15 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
         const k = reduceMotion ? 1 : Math.min(1, dt * 5);
         explode += ((mode === 'exploded' ? 1 : 0) - explode) * k;
         shellFade += ((mode === 'assembled' ? 1 : 0.14) - shellFade) * k;
-        // The orb breathes slowly, like Joy's orb at rest
-        const breath = reduceMotion ? 1 : 0.7 + 0.3 * Math.sin(now * 0.0016);
+        // The orb mirrors Joy's state: breathing at rest, brighter and warmer while she listens, pulsing with her voice
+        const glow = reduceMotion && orbState === 'dormant' ? 1 : orbGlow(orbState, orbLevel, now);
         parts.forEach((p) => {
-            if (p !== selected) p.mats.forEach((m) => { if (m.userData.breathe) m.emissive.copy(m.userData.glow).multiplyScalar(breath); });
+            if (p !== selected) p.mats.forEach((m) => {
+                if (!m.userData.breathe) return;
+                m.emissive.copy(m.userData.glow);
+                if (orbState === 'listening') m.emissive.lerp(LISTENING_TINT, 0.5);
+                m.emissive.multiplyScalar(glow);
+            });
             if (p.shell) {
                 p.mats.forEach((m) => { m.opacity = shellFade; m.depthWrite = shellFade > 0.95; });
             } else {
@@ -355,9 +397,29 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
     }
     raf = requestAnimationFrame(frame);
 
+    const handle = {
+        stage: host.querySelector('.jb-stage'),
+        setOrb(state, level = 0) {
+            orbState = state;
+            orbLevel = level;
+            // Hold still while talking so the orb stays in view
+            if (state !== 'dormant') controls.autoRotate = false;
+        },
+        onOrbPress(fn) { orbPress = fn; },
+    };
+
+    // "Talk to Joy" loads only when the demo is configured for this page
+    let talkHandle = null;
+    if (talk && talk.api && talk.turnstileSiteKey) {
+        import('./joy-talk.js?v=20261203d')
+            .then(({ attachJoyTalk }) => { if (alive) talkHandle = attachJoyTalk(handle, talk); })
+            .catch((err) => console.warn('Talk to Joy failed to load', err));
+    }
+
     return {
         dispose() {
             alive = false;
+            if (talkHandle) talkHandle.dispose();
             cancelAnimationFrame(raf);
             ro.disconnect();
             io.disconnect();
