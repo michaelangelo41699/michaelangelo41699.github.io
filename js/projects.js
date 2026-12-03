@@ -169,8 +169,8 @@ export const PROJECTS = [
         region: [0.0, -0.18, 0.16],
         cover: 'covers/joyband.jpg',
         cardCover: 'covers/joyband-card.jpg',
-        coverAlt: 'JoyBand, a black screenless wristband with three modules along the strap',
-        viewer: { model: 'models/joyband/joyband.glb', title: 'Inside the band' },
+        coverAlt: 'JoyBand, a black screenless wristband with Joy\'s glowing orb and the life-os mark along the strap',
+        viewer: { model: 'models/joyband/joyband.glb?v=20261203', title: 'Inside the band' },
         tags: ['nRF9151', 'LTE-M', 'KiCad', 'Fusion', 'Voice AI'],
         facts: [
             ['Role', 'Designer'],
@@ -182,7 +182,7 @@ export const PROJECTS = [
         sections: [
             {
                 heading: 'How it works',
-                text: 'A flush 4 mm snap dome is the only button. Pressing it wakes the nRF9151 from deep sleep, where it spends about 99% of its time to save battery. The band connects directly to the cell network, plays a soft ready chime and streams your voice to Joy, then plays her spoken reply through an 8 mm speaker and goes back to sleep. Heavier work, such as documents, plans and research, happens in the cloud and lands on Joy\'s Desk on your computer for later.',
+                text: 'Joy\'s orb is the only button. It sits on top of the CORE module, and pressing it clicks a 4 mm snap dome that wakes the nRF9151 from deep sleep, where it spends about 99% of its time to save battery. The orb glows with Joy\'s ember light, the band connects directly to the cell network and streams your voice to Joy, then plays her spoken reply through an 8 mm speaker and goes back to sleep. When a word would interrupt the room, Joy can tap your wrist instead. Heavier work, such as documents, plans and research, happens in the cloud and lands on Joy\'s Desk on your computer for later.',
             },
             {
                 heading: 'Inside the band',
@@ -190,7 +190,10 @@ export const PROJECTS = [
                     'VOICE: an 8 mm speaker with a MAX98357A amplifier and a PDM MEMS microphone, sealed behind ePTFE membranes for water resistance.',
                     'CORE: the nRF9151 cellular and GNSS module on a 0.6 mm board, with a flex antenna running along the strap.',
                     'ENERGY: a curved 2.5 × 18 × 30 mm LiPo. Two NdFeB magnets snap a charger onto flush gold pogo pads, which also double as the programming and debug interface, so the band needs no USB-C port.',
-                    'Buckle: a polycarbonate frame with a black-oxide stainless prong.',
+                    'The orb: frosted polycarbonate over a diffuser ring and two LEDs (red and amber), framed by a zirconia ceramic bezel and sealed to the strap by a silicone collar.',
+                    'Haptics: an 8 mm coin LRA driven by a DRV2605L, for quiet taps instead of sound.',
+                    'Clasp: a nylon (PA12) stud and an FKM keeper loop, with no metal buckle near the antenna.',
+                    'Finish: the life-os mark debossed along the strap, in three colorways: Stealth, Bone and Signal.',
                 ],
             },
             {
@@ -210,9 +213,10 @@ export const PROJECTS = [
             },
         ],
         gallery: [
-            { src: 'story/joyband/assembled.jpg', alt: 'JoyBand assembled, seen from the back of the strap' },
-            { src: 'story/joyband/xray.jpg', alt: 'X-ray view of JoyBand showing the board, speaker, microphone, battery and antenna inside' },
-            { src: 'story/joyband/exploded.jpg', alt: 'Exploded view of JoyBand with the electronics pulled out of the strap' },
+            { src: 'story/joyband/assembled.jpg', alt: 'JoyBand in Stealth: a black strap with Joy\'s glowing orb in a champagne ceramic bezel and the life-os mark along the strap' },
+            { src: 'story/joyband/colorways.jpg', alt: 'JoyBand in three colorways: Stealth (black with bronze), Bone (white with charcoal) and Signal (black with red)' },
+            { src: 'story/joyband/xray.jpg', alt: 'X-ray view of JoyBand showing the orb, board, speaker, haptic motor and antenna inside' },
+            { src: 'story/joyband/exploded.jpg', alt: 'Exploded view of JoyBand with the orb and electronics lifted out of the strap' },
         ],
         links: [],
     },

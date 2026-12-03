@@ -17,13 +17,63 @@ const FINISH = {
     'Stainless_Steel_-_Satin': { color: '#c9ccd1', roughness: 0.35, metalness: 1 },
     'Aluminum_-_Satin': { color: '#e8eaee', roughness: 0.4, metalness: 1 },
     'Gold_-_Polished': { color: '#f2d27a', roughness: 0.15, metalness: 1 },
+    'Gold_-_Polished_1': { color: '#f2d27a', roughness: 0.15, metalness: 1 },
+    'Steel_-_Satin': { color: '#a3a6ab', roughness: 0.4, metalness: 1 },
+    'Silicone_(White)': { color: '#e7e2d8', roughness: 0.8, metalness: 0, sheen: 0.5 },
+    'Plastic_-_Matte_(Gray)': { color: '#9c9c9f', roughness: 0.7, metalness: 0 },
+    JoyBand_PC_Stealth: { color: '#2a2a2f', roughness: 0.5, metalness: 0 },
+    JoyBand_FKM_Stealth: { color: '#2a2a2f', roughness: 0.75, metalness: 0, sheen: 0.3 },
+    JoyBand_Diffuser_Frosted: { color: '#f4eee6', roughness: 0.6, metalness: 0 },
+    JoyBand_LED_Red: { color: '#c4352a', roughness: 0.35, metalness: 0, glow: '#ff3b24', glowLevel: 0.8 },
+    JoyBand_LED_Amber: { color: '#ff9628', roughness: 0.35, metalness: 0, glow: '#ff9628', glowLevel: 0.8 },
+    FR4: { color: '#44776a', roughness: 0.6, metalness: 0 },
     Joy_black_Clasp: { color: '#0e0e10', roughness: 0.4, metalness: 0 },
     'Coating_-_Black_Oxide': { color: '#2b2b2e', roughness: 0.5, metalness: 0.9 }
 };
 
+// The orb is frosted polycarbonate lit from below; on the page it breathes with Joy's ember color
+const ORB_FINISH = { color: '#d9a88e', roughness: 0.5, metalness: 0, clearcoat: 0.4, glow: '#ff3a0e', glowLevel: 1.0, breathe: true };
+
+// Logo inks and the zirconia bezel are non-metallic by design (nothing metal near the antenna),
+// so the colorways use ink and ceramic finishes rather than polished metal
+const COLORWAY_FINISH = {
+    Ink_Bronze: { color: '#c9a46a', roughness: 0.45, metalness: 0.15, clearcoat: 0.3 },
+    Ink_Charcoal: { color: '#2a2a2f', roughness: 0.6, metalness: 0 },
+    Ink_Red: { color: '#c4352a', roughness: 0.5, metalness: 0 },
+    Ceramic_Champagne: { color: '#d6bf8e', roughness: 0.22, metalness: 0, clearcoat: 1 },
+    Ceramic_Gray: { color: '#9c9c9f', roughness: 0.3, metalness: 0, clearcoat: 1 },
+    Ceramic_Black: { color: '#101012', roughness: 0.2, metalness: 0, clearcoat: 1 }
+};
+
+// Colorways only change the parts you see: strap, logo ink, bezel and the antenna jumper
+export const COLORWAYS = [
+    { id: 'stealth', label: 'Stealth', swatch: ['#0b0b0d', '#c9a46a'],
+        parts: { LSR_Band_Body: 'Joy_black_Accent', Brand_Lockup_Ink: 'Ink_Bronze', Bezel_Zirconia: 'Ceramic_Champagne', Antenna_Feed_Jumper: 'JoyBand_FKM_Stealth' } },
+    { id: 'bone', label: 'Bone', swatch: ['#e7e2d8', '#2a2a2f'],
+        parts: { LSR_Band_Body: 'Silicone_(White)', Brand_Lockup_Ink: 'Ink_Charcoal', Bezel_Zirconia: 'Ceramic_Gray', Antenna_Feed_Jumper: 'JoyBand_FKM_Stealth' } },
+    { id: 'signal', label: 'Signal', swatch: ['#0b0b0d', '#c4352a'],
+        parts: { LSR_Band_Body: 'Joy_black_Accent', Brand_Lockup_Ink: 'Ink_Red', Bezel_Zirconia: 'Ceramic_Black', Antenna_Feed_Jumper: 'Steel_-_Satin' } }
+];
+const finishFor = (name) => COLORWAY_FINISH[name] || FINISH[name] || {};
+
 // What each CAD part is. "shell" parts turn see-through in X-ray and Exploded.
 const PARTS = {
     LSR_Band_Body: { label: 'Strap', module: 'Band', shell: true, text: 'Liquid silicone rubber (LSR) strap that carries the three modules around the wrist.' },
+    Brand_Lockup_Ink: { label: 'life-os mark', module: 'Band', shell: true, text: 'The life-os logo, debossed 0.25 mm into the strap and filled with a non-metallic ink so it never detunes the antenna.' },
+    LSR_Orb_Seal_Boot: { label: 'Orb seal', module: 'CORE', shell: true, text: 'Silicone collar bonded to the orb’s flange. It is the water seal that lets the orb move as a button.' },
+    Keeper_Loop_FKM: { label: 'Keeper loop', module: 'Clasp', shell: true, text: 'Fluoroelastomer (FKM) loop that holds the strap’s free end flat against the wrist.' },
+    Clasp_Stud_PA12: { label: 'Clasp stud', module: 'Clasp', shell: true, text: 'Nylon (PA12) stud that presses through the strap to close the band, with no metal buckle.' },
+    Orb_Frosted_PC: { label: 'The orb', module: 'CORE', text: 'Joy’s orb, in frosted polycarbonate on top of CORE. It is the only button: press it to talk to Joy. Two LEDs underneath let it glow with her state.' },
+    Bezel_Zirconia: { label: 'Orb bezel', module: 'CORE', text: 'Zirconia ceramic ring, gently dished toward the orb. Ceramic keeps the cellular antenna free of metal.' },
+    Diffuser_Frosted_PC: { label: 'Light diffuser', module: 'CORE', text: 'Frosted polycarbonate ring that spreads the LED light evenly through the orb.' },
+    Orb_Flex_Pad_PI: { label: 'Orb flex pad', module: 'CORE', text: 'Polyimide flex pad on the module’s shield. It carries the button contact and both orb LEDs.' },
+    LED_Red_0402: { label: 'Red LED', module: 'CORE', text: 'One of two LEDs that light the orb from below.' },
+    LED_Amber_0402: { label: 'Amber LED', module: 'CORE', text: 'Mixes with the red LED to give the orb its warm ember glow.' },
+    Res_LED_Red_0201: { label: 'LED resistor', module: 'CORE', text: 'Sets the current for the red LED.' },
+    Res_LED_Amber_0201: { label: 'LED resistor', module: 'CORE', text: 'Sets the current for the amber LED.' },
+    LRA_0832_Coin: { label: 'Haptic motor', module: 'Haptics', text: 'An 8 mm coin linear resonant actuator (LRA). Joy can tap your wrist instead of speaking, so a nudge never interrupts the room.' },
+    DRV2605L_Haptic_Driver: { label: 'DRV2605L haptic driver', module: 'Haptics', text: 'Drives the haptic motor with crisp, distinct patterns, so different taps can mean different things.' },
+    Antenna_Feed_Jog: { label: 'Antenna feed jog', module: 'Band', text: 'Short bend that routes the antenna feed around the orb.' },
     Tub_VOICE: { label: 'VOICE housing', module: 'VOICE', shell: true, text: 'Polycarbonate tub holding the speaker, amplifier and microphone.' },
     Tub_CORE: { label: 'CORE housing', module: 'CORE', shell: true, text: 'Polycarbonate tub holding the main board and the cellular module.' },
     Tub_ENERGY: { label: 'ENERGY housing', module: 'ENERGY', shell: true, text: 'Polycarbonate tub holding the battery, charging pads and magnets.' },
@@ -36,8 +86,7 @@ const PARTS = {
     Mic_PDM_MEMS: { label: 'MEMS microphone', module: 'VOICE', text: 'PDM digital microphone that picks up your voice.' },
     Mic_Gasket: { label: 'Microphone gasket', module: 'VOICE', text: 'Seals the microphone to its port.' },
     Membrane_Mic_ePTFE: { label: 'Microphone membrane', module: 'VOICE', text: 'ePTFE membrane that lets sound in and keeps water out.' },
-    Dome_Backer_Column: { label: 'Button backer', module: 'CORE', text: 'Supports the snap dome so every press registers cleanly.' },
-    Snap_Dome_4mm: { label: '4 mm snap dome', module: 'CORE', text: 'The only button: a flush, tactile tap-to-talk. A press wakes the nRF9151 through a hardware interrupt.' },
+    Snap_Dome_4mm: { label: '4 mm snap dome', module: 'CORE', text: 'Sits under the orb and gives each press a crisp click. A press wakes the nRF9151 through a hardware interrupt.' },
     Battery_LiPo_25x18x30_curved: { label: 'Curved LiPo battery', module: 'ENERGY', text: 'A 2.5 × 18 × 30 mm lithium-polymer cell, curved to follow the wrist.' },
     Flex_VOICE_CORE: { label: 'VOICE–CORE link', module: 'Band', text: 'Flexible circuit joining the VOICE and CORE modules through the strap.' },
     Flex_CORE_ENERGY: { label: 'CORE–ENERGY link', module: 'Band', text: 'Flexible circuit joining the CORE and ENERGY modules through the strap.' },
@@ -47,9 +96,7 @@ const PARTS = {
     Magnet_2_NdFeB: { label: 'Alignment magnet', module: 'ENERGY', text: 'NdFeB magnet that snaps the charger onto the gold pads.' },
     Antenna_Feed_Flex: { label: 'Antenna feed', module: 'Band', text: 'Connects the cellular module to the antenna.' },
     Antenna_Radiator_Flex: { label: 'Antenna', module: 'Band', text: 'Flexible cellular and GNSS antenna that runs along the strap.' },
-    Antenna_Feed_Jumper: { label: 'Antenna jumper', module: 'Band', text: 'Short link in the antenna feed.' },
-    Buckle_Frame_PC: { label: 'Buckle frame', module: 'Buckle', shell: true, text: 'Polycarbonate buckle frame.' },
-    Buckle_Prong_SS316: { label: 'Buckle prong', module: 'Buckle', shell: true, text: '316 stainless steel prong with a black-oxide finish.' }
+    Antenna_Feed_Jumper: { label: 'Antenna jumper', module: 'Band', text: 'Short link in the antenna feed.' }
 };
 
 // three.js strips characters like "." from node names; match on letters and digits only
@@ -57,12 +104,28 @@ const key = (name) => String(name).replace(/[^A-Za-z0-9_]/g, '');
 
 const MODES = [['assembled', 'Assembled'], ['xray', 'X-ray'], ['exploded', 'Exploded']];
 
-export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = false } = {}) {
+// Copies a finish onto a material; the glow becomes the material's resting emissive
+function applyFinish(m, f) {
+    m.color.set(f.color || '#888');
+    m.roughness = f.roughness ?? 0.5;
+    m.metalness = f.metalness ?? 0;
+    m.sheen = f.sheen || 0;
+    m.clearcoat = f.clearcoat || 0;
+    m.userData.glow = f.glow ? new THREE.Color(f.glow).multiplyScalar(f.glowLevel ?? 1) : new THREE.Color(0);
+    m.userData.breathe = !!f.breathe;
+    m.emissive.copy(m.userData.glow);
+}
+
+export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = false, colorway = 'stealth' } = {}) {
     host.innerHTML = `
         <div class="jb-stage">
             <canvas class="jb-canvas" aria-label="Interactive 3D model of JoyBand"></canvas>
             <div class="jb-modes" role="group" aria-label="View">
                 ${MODES.map(([id, label], i) => `<button type="button" data-mode="${id}" aria-pressed="${i === 0}">${label}</button>`).join('')}
+            </div>
+            <div class="jb-colors" role="group" aria-label="Colorway">
+                ${COLORWAYS.map((c) => `<button type="button" data-color="${c.id}" aria-pressed="${c.id === colorway}" title="${c.label}">
+                    <span class="jb-swatch" style="background:linear-gradient(135deg, ${c.swatch[0]} 0 55%, ${c.swatch[1]} 55% 100%)"></span>${c.label}</button>`).join('')}
             </div>
             <p class="jb-hint">Drag to rotate · Scroll to zoom · Click a part</p>
             <div class="jb-info" aria-live="polite">
@@ -108,34 +171,42 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
 
     new GLTFLoader().load(model, (gltf) => {
         const root = gltf.scene;
+        // Fusion's export lies upside down relative to the viewer; turn it so the orb and the mark read upright
+        root.rotation.z = Math.PI;
+        root.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(root);
         const center = box.getCenter(new THREE.Vector3());
         root.position.sub(center);
         scene.add(root);
+        root.updateMatrixWorld(true);
 
         root.traverse((o) => {
             if (!o.isMesh) return;
-            const p = PARTS[key(o.name)] || PARTS[key(o.parent && o.parent.name)] || { label: o.name, module: '', text: '' };
+            const id = PARTS[key(o.name)] ? key(o.name) : key(o.parent && o.parent.name);
+            const p = PARTS[id] || { label: o.name, module: '', text: '' };
             const list = (Array.isArray(o.material) ? o.material : [o.material]).map((m) => {
-                const f = FINISH[m.name] || {};
-                return new THREE.MeshPhysicalMaterial({
-                    color: f.color || '#888', roughness: f.roughness ?? 0.5, metalness: f.metalness ?? 0,
-                    sheen: f.sheen || 0, sheenColor: new THREE.Color('#555'), clearcoat: f.clearcoat || 0,
-                    side: THREE.DoubleSide, transparent: !!p.shell, emissive: new THREE.Color(0)
+                const mat = new THREE.MeshPhysicalMaterial({
+                    sheenColor: new THREE.Color('#555'), side: THREE.DoubleSide, transparent: !!p.shell
                 });
+                applyFinish(mat, id === 'Orb_Frosted_PC' ? ORB_FINISH : finishFor(m.name));
+                return mat;
             });
             o.material = Array.isArray(o.material) ? list : list[0];
-            const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).sub(center);
-            // Exploded: each internal part lifts above the band and eases outward
-            const out = new THREE.Vector3(c.x, 0, c.z).normalize().multiplyScalar(0.9).add(new THREE.Vector3(0, 2.2, 0));
-            parts.push({ mesh: o, info: p, shell: !!p.shell, home: o.position.clone(), out, mats: list });
+            const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+            // Exploded: each internal part lifts above the band and eases outward.
+            // The direction is worked out in the scene, then turned into the part's own frame.
+            const out = new THREE.Vector3(c.x, 0, c.z).normalize().multiplyScalar(0.9).add(new THREE.Vector3(0, 2.2, 0))
+                .applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert());
+            parts.push({ id, mesh: o, info: p, shell: !!p.shell, home: o.position.clone(), out, mats: list });
         });
+        setColorway(colorway);
 
         const size = box.getSize(new THREE.Vector3()).length();
         // Narrow (phone) viewers need the camera farther back to fit the whole band
         const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
         const far = aspect < 1 ? 1.1 / aspect : 1;
-        camera.position.set(size * 0.62 * far, size * 0.62 * far, size * 0.95 * far);
+        // Start from the front-right, where both the orb and the life-os mark are in view
+        camera.position.set(size * 0.7 * far, size * 0.5 * far, size * 0.85 * far);
         controls.target.set(0, 0, 0);
         controls.minDistance = size * 0.45;
         controls.maxDistance = size * 3.2;
@@ -156,12 +227,28 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
         info.text.textContent = p.text;
     }
 
+    const glowOf = (part, m) => (part === selected
+        ? highlight.clone().multiplyScalar(part.shell ? 0.18 : 0.5)
+        : m.userData.glow);
     function select(part) {
-        if (selected) selected.mats.forEach((m) => m.emissive.setRGB(0, 0, 0));
+        const prev = selected;
         selected = part;
-        if (part) part.mats.forEach((m) => m.emissive.copy(highlight).multiplyScalar(part.shell ? 0.18 : 0.5));
+        if (prev) prev.mats.forEach((m) => m.emissive.copy(glowOf(prev, m)));
+        if (part) part.mats.forEach((m) => m.emissive.copy(glowOf(part, m)));
         showInfo(part && part.info);
     }
+
+    // Swap the visible finishes for a colorway; everything inside stays the same
+    function setColorway(id) {
+        const cw = COLORWAYS.find((c) => c.id === id) || COLORWAYS[0];
+        host.querySelectorAll('[data-color]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === cw.id)));
+        parts.forEach((p) => {
+            const name = cw.parts[p.id];
+            if (!name) return;
+            p.mats.forEach((m) => { applyFinish(m, finishFor(name)); m.emissive.copy(glowOf(p, m)); });
+        });
+    }
+    host.querySelectorAll('[data-color]').forEach((b) => b.addEventListener('click', () => setColorway(b.dataset.color)));
 
     function setMode(m) {
         mode = m;
@@ -215,7 +302,10 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
         const k = reduceMotion ? 1 : Math.min(1, dt * 5);
         explode += ((mode === 'exploded' ? 1 : 0) - explode) * k;
         shellFade += ((mode === 'assembled' ? 1 : 0.14) - shellFade) * k;
+        // The orb breathes slowly, like Joy's orb at rest
+        const breath = reduceMotion ? 1 : 0.7 + 0.3 * Math.sin(now * 0.0016);
         parts.forEach((p) => {
+            if (p !== selected) p.mats.forEach((m) => { if (m.userData.breathe) m.emissive.copy(m.userData.glow).multiplyScalar(breath); });
             if (p.shell) {
                 p.mats.forEach((m) => { m.opacity = shellFade; m.depthWrite = shellFade > 0.95; });
             } else {
