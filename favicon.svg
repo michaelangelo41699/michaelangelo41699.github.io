@@ -1,12 +1,12 @@
+Here’s the SVG with both the ring and center dot set to red. Replace the contents of `favicon.svg` with this:
+
+```svg name=favicon.svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <style>
-    .ring { fill: none; stroke: #000000; stroke-width: 9.5; stroke-linecap: round; }
-    .dot { fill: #000000; }
-    @media (prefers-color-scheme: dark) {
-      .ring { stroke: #ffffff; }
-      .dot { fill: #ffffff; }
-    }
+    .ring { fill: none; stroke: #e53935; stroke-width: 9.5; stroke-linecap: round; }
+    .dot { fill: #e53935; }
   </style>
   <path class="ring" d="M 67 17.5 A 36.5 36.5 0 1 0 84.5 37.5" />
   <circle class="dot" cx="50" cy="50" r="12" />
 </svg>
+```
