@@ -183,7 +183,7 @@ export const PROJECTS = [
             ['Connectivity', 'LTE-M / NB-IoT, no phone'],
             ['Interface', 'Voice + one tap'],
         ],
-        intro: 'JoyBand is a minimalist, screenless wearable that puts Joy, my cloud-hosted voice assistant, directly on your wrist. Joy is about living with less screen time: focusing on yourself, your surroundings and the people around you. The band has no screen, yet it\'s designed to do on your behalf what you\'d normally pick up a phone to do. Leave the phone behind, tap the band, and talk.',
+        intro: 'JoyBand is a minimalist, screenless wearable that puts Joy, our cloud-hosted voice assistant, directly on your wrist. Joy is about living with less screen time: focusing on yourself, your surroundings and the people around you. The band has no screen, yet it\'s designed to do on your behalf what you\'d normally pick up a phone to do. Leave the phone behind, tap the band, and talk.',
         sections: [
             {
                 heading: 'How it works',
