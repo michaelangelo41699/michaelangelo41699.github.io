@@ -411,7 +411,7 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
     // "Talk to Joy" loads only when the demo is configured for this page
     let talkHandle = null;
     if (talk && talk.api && talk.turnstileSiteKey) {
-        import('./joy-talk.js?v=20261203e')
+        import('./joy-talk.js?v=20261203f')
             .then(({ attachJoyTalk }) => { if (alive) talkHandle = attachJoyTalk(handle, talk); })
             .catch((err) => console.warn('Talk to Joy failed to load', err));
     }

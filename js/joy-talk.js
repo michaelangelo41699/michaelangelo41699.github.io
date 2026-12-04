@@ -8,6 +8,9 @@
 const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const USER_SPEAKING_LEVEL = 0.12; // same display threshold as Joy's desktop orb
 
+// Joy's replies carry voice-tone tags like <emotion value="warm"/>; they shape her voice but never belong in captions
+const cleanCaption = (text) => String(text).replace(/<emotion\b[^>]*\/?>/gi, ' ').replace(/\s+/g, ' ').trim();
+
 // Mic capture on the audio thread: 48 kHz -> 16 kHz PCM16 (3:1 averaging decimation, as in Joy's desktop
 // CaptureWorklet), ~85 ms per frame, plus a loudness level for the orb.
 const CAPTURE_WORKLET = `
@@ -233,7 +236,7 @@ export function attachJoyTalk(viewer, { api, turnstileSiteKey }) {
                     ui.you.textContent = `You: ${msg.text}`;
                     if (msg.is_final) waitingForReply = true;
                 } else {
-                    ui.joy.textContent = msg.text;
+                    ui.joy.textContent = cleanCaption(msg.text);
                 }
             } else if (msg.type === 'interrupted') {
                 // You started talking over Joy: stop her audio right away
