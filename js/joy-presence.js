@@ -9,8 +9,8 @@
 // A "Talk to Joy" button is always on screen as the reliable way to reach her.
 
 import * as THREE from 'three';
-import { createOrb } from './joy-orb.js?v=20261203h';
-import { createJoyVoice } from './joy-talk.js?v=20261203h';
+import { createOrb } from './joy-orb.js?v=20261203i';
+import { createJoyVoice } from './joy-talk.js?v=20261203i';
 
 const WORLD_RADIUS = 0.05;       // Joy's size in the brain scene (the brain is about 1.6 units tall)
 const OVERLAY_SIZE = 132;        // CSS px of the floating canvas used above pages
@@ -94,6 +94,8 @@ export function createJoyPresence({ scene, camera, renderer, talk, currentPage, 
     let anchor = null;           // keeps Joy beside the camera while it moves between sections
     let hideBubbleAt = 0;
     const pointer = { x: -1, y: -1, t: 0, vx: 0, vy: 0, inside: false };
+    let pageSince = performance.now();
+    window.addEventListener('hashchange', () => { pageSince = performance.now(); });
 
     // ---------------- Helpers ----------------
     const tmp = new THREE.Vector3();
@@ -303,7 +305,47 @@ export function createJoyPresence({ scene, camera, renderer, talk, currentPage, 
         const left = p.x > W / 2 ? p.x - bw - 40 : p.x + 40;
         bubble.style.transform = `translate(${clamp(left, 16, W - bw - 16)}px, ${clamp(p.y - bh / 2, 90, H - bh - 16)}px)`;
     }
-    function start(viaBand = false) {
+    // How many times this browser has talked to Joy (kept only in this browser)
+    function talksSoFar() {
+        try { return Number(localStorage.getItem('joy-talks')) || 0; } catch { return 0; }
+    }
+    function countTalk() {
+        try { localStorage.setItem('joy-talks', String(talksSoFar() + 1)); } catch { /* storage unavailable */ }
+    }
+    // The section heading the visitor is reading on a project page, if any
+    function sectionInView() {
+        if (!modalOpen()) return undefined;
+        let current;
+        modalElement.querySelectorAll('h3').forEach((h) => {
+            const top = h.getBoundingClientRect().top;
+            if (top < window.innerHeight * 0.45) current = h.textContent.trim();
+        });
+        return current;
+    }
+    // What Joy was up to when she was tapped
+    function joyDoing() {
+        if (reduceMotion) return 'resting';
+        if (mode === 'overlay') return 'floating';
+        if (hiddenFor > 0 || mood === 'peek') return 'hiding';
+        return { roam: 'wandering', follow: 'following', orbit: 'circling' }[mood] || 'wandering';
+    }
+    // The moment the conversation starts, as fixed choices for Joy's first line
+    function moment(trigger) {
+        const view = band && band.getView ? band.getView() : {};
+        return {
+            trigger,
+            joyDoing: joyDoing(),
+            section: sectionInView(),
+            view: view.view,
+            colorway: view.colorway,
+            surface: view.surface,
+            secondsOnPage: Math.round((performance.now() - pageSince) / 1000),
+            hour: new Date().getHours(),
+            talkedBefore: talksSoFar(),
+        };
+    }
+
+    function start(viaBand = false, trigger = viaBand ? 'band' : 'button') {
         if (talking) return;
         talking = true;
         ui.joy.textContent = '';
@@ -311,8 +353,9 @@ export function createJoyPresence({ scene, camera, renderer, talk, currentPage, 
         ui.time.textContent = '';
         bubble.hidden = false;
         hideBubbleAt = 0;
+        const context = moment(trigger);
         if (viaBand && band && mode === 'overlay') { goingHome = true; goingHomeSince = performance.now(); }
-        voice.start(currentPage());
+        voice.start(currentPage(), context);
     }
     function setOrb(state, level) {
         orbState = state;
@@ -326,6 +369,7 @@ export function createJoyPresence({ scene, camera, renderer, talk, currentPage, 
         ui.label.textContent = s === 'idle' ? 'Talk to Joy' : s === 'connecting' ? 'Connecting…' : 'End';
         call.setAttribute('aria-label', s === 'idle' ? 'Talk to Joy' : s === 'connecting' ? 'Connecting to Joy' : 'End conversation with Joy');
         document.body.classList.toggle('joy-talking', s !== 'idle');
+        if (s === 'live') countTalk();
     });
     voice.on('orb', setOrb);
     voice.on('time', (left) => { ui.time.textContent = `0:${String(left).padStart(2, '0')}`; });
@@ -355,7 +399,7 @@ export function createJoyPresence({ scene, camera, renderer, talk, currentPage, 
 
     call.addEventListener('click', () => (talking ? voice.stop() : start(false)));
     bubble.querySelector('.joy-bubble-end').addEventListener('click', () => voice.stop());
-    overlayButton.addEventListener('click', () => { if (!talking) start(false); });
+    overlayButton.addEventListener('click', () => { if (!talking) start(false, 'orb'); });
 
     // Tap Joy in the scene
     const ray = new THREE.Raycaster();
@@ -371,7 +415,7 @@ export function createJoyPresence({ scene, camera, renderer, talk, currentPage, 
     canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
     canvas.addEventListener('pointerup', (e) => {
         if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
-        if (!talking && hitsJoy(e)) start(false);
+        if (!talking && hitsJoy(e)) start(false, 'orb');
     });
     canvas.addEventListener('pointermove', (e) => {
         if (e.buttons || performance.now() - hoverAt < 90) return;

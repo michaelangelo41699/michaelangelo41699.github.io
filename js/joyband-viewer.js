@@ -278,8 +278,10 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
     }
 
     // Swap the visible finishes for a colorway; everything inside stays the same
+    let colorwayId = colorway;
     function setColorway(id) {
         const cw = COLORWAYS.find((c) => c.id === id) || COLORWAYS[0];
+        colorwayId = cw.id;
         host.querySelectorAll('[data-color]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === cw.id)));
         parts.forEach((p) => {
             const name = cw.parts[p.id];
@@ -410,6 +412,8 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
 
     // Where the band's orb is on screen, so Joy can fly into it (null until the model loads or when off screen)
     const orbBox = new THREE.Box3(), orbCenter = new THREE.Vector3();
+    // What the visitor is looking at, so Joy can open the conversation with something that fits
+    handle.getView = () => ({ view: mode, colorway: colorwayId, surface });
     handle.orbScreen = () => {
         const orb = parts.find((p) => p.id === 'Orb_Frosted_PC');
         if (!orb) return null;

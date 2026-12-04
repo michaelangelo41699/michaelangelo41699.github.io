@@ -88,6 +88,7 @@ async function challengeToken(siteKey, mount) {
 
 /**
  * One voice line to Joy, shared by every way of starting a conversation on the site.
+ * `context` describes the moment the visitor tapped Joy (see joy-presence.js); the server keeps only known values.
  * Events: status(connecting|live|idle), caption({ role, text, final }), orb(state, level),
  *         time(secondsLeft), end(reason), error(message)
  */
@@ -96,7 +97,7 @@ export function createJoyVoice({ api, turnstileSiteKey, challengeMount }) {
     const emit = (name, ...args) => (listeners[name] || []).forEach((fn) => fn(...args));
     let session = null;
 
-    function createSession(page) {
+    function createSession(page, context) {
         let ws = null, ctx = null, stream = null, capture = null, outGain = null, outAnalyser = null;
         let nextPlay = 0, sources = [], timer = null, ended = false;
         let micLevel = 0, waitingForReply = false, deadline = 0, raf = 0;
@@ -123,7 +124,7 @@ export function createJoyVoice({ api, turnstileSiteKey, challengeMount }) {
                 const res = await fetch(`${api}/api/demo/session`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ turnstileToken: token, page }),
+                    body: JSON.stringify({ turnstileToken: token, page, context }),
                 });
                 const body = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(body.error || 'default');
@@ -226,13 +227,13 @@ export function createJoyVoice({ api, turnstileSiteKey, challengeMount }) {
     return {
         on(name, fn) { (listeners[name] = listeners[name] || []).push(fn); },
         get active() { return !!session; },
-        async start(page) {
+        async start(page, context = {}) {
             if (session) return;
             if (!window.AudioWorkletNode || !navigator.mediaDevices?.getUserMedia || !window.WebSocket) {
                 emit('error', MESSAGES.unsupported);
                 return;
             }
-            const s = createSession(page);
+            const s = createSession(page, context);
             session = s;
             try {
                 await s.run();

@@ -171,7 +171,7 @@ export const PROJECTS = [
         cardCover: 'covers/joyband-card.jpg',
         coverAlt: 'JoyBand, a black screenless wristband with Joy\'s glowing orb and the life-os mark along the strap',
         viewer: {
-            model: 'models/joyband/joyband.glb?v=20261203h',
+            model: 'models/joyband/joyband.glb?v=20261203i',
             title: 'Inside the band',
         },
         tags: ['nRF9151', 'LTE-M', 'KiCad', 'Fusion', 'Voice AI'],
