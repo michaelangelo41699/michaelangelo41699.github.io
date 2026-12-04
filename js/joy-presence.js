@@ -9,8 +9,8 @@
 // A "Talk to Joy" button is always on screen as the reliable way to reach her.
 
 import * as THREE from 'three';
-import { createOrb } from './joy-orb.js?v=20261203g';
-import { createJoyVoice } from './joy-talk.js?v=20261203g';
+import { createOrb } from './joy-orb.js?v=20261203h';
+import { createJoyVoice } from './joy-talk.js?v=20261203h';
 
 const WORLD_RADIUS = 0.05;       // Joy's size in the brain scene (the brain is about 1.6 units tall)
 const OVERLAY_SIZE = 132;        // CSS px of the floating canvas used above pages

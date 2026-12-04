@@ -9,7 +9,12 @@ const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?ren
 const USER_SPEAKING_LEVEL = 0.12; // same display threshold as Joy's desktop orb
 
 // Joy's replies carry voice-tone tags like <emotion value="warm"/>; they shape her voice but never belong in captions
-export const cleanCaption = (text) => String(text).replace(/<emotion\b[^>]*\/?>/gi, ' ').replace(/\s+/g, ' ').trim();
+// (Gemini sometimes misspells them, e.g. <emot value="calm"/>, so any <emo… value="…"/> tag is removed.)
+export const cleanCaption = (text) => String(text)
+    .replace(/<\s*emo[a-z]*\b[^>]*\/?>/gi, ' ')
+    .replace(/<[^<>]{0,40}value="[a-z_/:]*"\s*\/?>/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 // Mic capture on the audio thread: 48 kHz -> 16 kHz PCM16 (3:1 averaging decimation, as in Joy's desktop
 // CaptureWorklet), ~85 ms per frame, plus a loudness level for the orb.
