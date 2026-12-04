@@ -1,25 +1,12 @@
 <svg xmlns="http://w3.org" viewBox="0 0 100 100">
   <style>
-    .ring {
-      fill: none;
-      stroke: #000000;
-      stroke-width: 9.5;
-      stroke-linecap: round;
-    }
-    .dot {
-      fill: #000000;
-    }
+    .ring { fill: none; stroke: #000000; stroke-width: 9.5; stroke-linecap: round; }
+    .dot { fill: #000000; }
     @media (prefers-color-scheme: dark) {
-      .ring {
-        stroke: #ffffff;
-      }
-      .dot {
-        fill: #ffffff;
-      }
+      .ring { stroke: #ffffff; }
+      .dot { fill: #ffffff; }
     }
   </style>
-  <!-- Outer broken ring -->
   <path class="ring" d="M 67 17.5 A 36.5 36.5 0 1 0 84.5 37.5" />
-  <!-- Center dot -->
   <circle class="dot" cx="50" cy="50" r="12" />
 </svg>
