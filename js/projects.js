@@ -171,10 +171,8 @@ export const PROJECTS = [
         cardCover: 'covers/joyband-card.jpg',
         coverAlt: 'JoyBand, a black screenless wristband with Joy\'s glowing orb and the life-os mark along the strap',
         viewer: {
-            model: 'models/joyband/joyband.glb?v=20261203f',
+            model: 'models/joyband/joyband.glb?v=20261203g',
             title: 'Inside the band',
-            // Talk to Joy: tap the orb for a short voice conversation. Hidden until the Turnstile site key is set.
-            talk: { api: 'https://edge-guardian.michaelangelo41699.workers.dev', turnstileSiteKey: '0x4AAAAAAGe1fY2Ue_Rc_5kl' },
         },
         tags: ['nRF9151', 'LTE-M', 'KiCad', 'Fusion', 'Voice AI'],
         facts: [

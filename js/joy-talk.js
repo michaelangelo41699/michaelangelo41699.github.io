@@ -1,5 +1,5 @@
 // js/joy-talk.js
-// "Talk to Joy" on the JoyBand page: tap the orb (or the button) and have a short voice conversation with Joy.
+// The voice connection behind "Talk to Joy". No UI here: js/joy-presence.js shows Joy and her captions.
 //
 // Flow: Cloudflare Turnstile (invisible bot check) -> POST /api/demo/session -> single-use ticket
 //       -> WebSocket /ws/demo -> mic audio up (16 kHz PCM16) and Joy's voice down (24 kHz PCM16).
@@ -9,7 +9,7 @@ const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?ren
 const USER_SPEAKING_LEVEL = 0.12; // same display threshold as Joy's desktop orb
 
 // Joy's replies carry voice-tone tags like <emotion value="warm"/>; they shape her voice but never belong in captions
-const cleanCaption = (text) => String(text).replace(/<emotion\b[^>]*\/?>/gi, ' ').replace(/\s+/g, ' ').trim();
+export const cleanCaption = (text) => String(text).replace(/<emotion\b[^>]*\/?>/gi, ' ').replace(/\s+/g, ' ').trim();
 
 // Mic capture on the audio thread: 48 kHz -> 16 kHz PCM16 (3:1 averaging decimation, as in Joy's desktop
 // CaptureWorklet), ~85 ms per frame, plus a loudness level for the orb.
@@ -38,6 +38,15 @@ class JoyDemoCapture extends AudioWorkletProcessor {
 }
 registerProcessor('joy-demo-capture', JoyDemoCapture);
 `;
+
+export const MESSAGES = {
+    visitor_limit: 'That’s all the conversations for today on this device. Come back tomorrow, or email Michael.',
+    daily_limit: 'Joy has talked to a lot of visitors today. Please try again tomorrow.',
+    demo_disabled: 'Talking to Joy is paused right now.',
+    mic_denied: 'Joy needs your microphone to hear you. Allow it in your browser and try again.',
+    unsupported: 'This browser can’t stream audio to Joy. Try a recent Chrome, Edge, Safari or Firefox.',
+    default: 'Joy couldn’t connect just now. Please try again in a moment.',
+};
 
 let turnstileReady = null;
 function loadTurnstile() {
@@ -72,79 +81,17 @@ async function challengeToken(siteKey, mount) {
     });
 }
 
-const MESSAGES = {
-    visitor_limit: 'That’s all the conversations for today on this device. Come back tomorrow, or email Michael.',
-    daily_limit: 'Joy has talked to a lot of visitors today. Please try again tomorrow.',
-    demo_disabled: 'Talking to Joy is paused right now.',
-    mic_denied: 'Joy needs your microphone to hear you. Allow it in your browser and try again.',
-    unsupported: 'This browser can’t stream audio to Joy. Try a recent Chrome, Edge, Safari or Firefox.',
-    default: 'Joy couldn’t connect just now. Please try again in a moment.',
-};
-
 /**
- * Adds "Talk to Joy" to a mounted JoyBand viewer.
- * viewer: { stage, setOrb(state, level), onOrbPress(fn) } from mountJoyBand
- * config: { api, turnstileSiteKey }
+ * One voice line to Joy, shared by every way of starting a conversation on the site.
+ * Events: status(connecting|live|idle), caption({ role, text, final }), orb(state, level),
+ *         time(secondsLeft), end(reason), error(message)
  */
-export function attachJoyTalk(viewer, { api, turnstileSiteKey }) {
-    const stage = viewer.stage;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'jb-talk';
-    button.innerHTML = '<span class="jb-talk-dot" aria-hidden="true"></span><span class="jb-talk-label">Talk to Joy</span>';
-    const panel = document.createElement('div');
-    panel.className = 'jb-talk-panel';
-    panel.setAttribute('aria-live', 'polite');
-    panel.innerHTML = `
-        <p class="jb-module">Talking to Joy <span class="jb-talk-time"></span></p>
-        <p class="jb-talk-joy"></p>
-        <p class="jb-talk-you"></p>
-        <p class="jb-talk-note">Your voice goes to Joy’s voice service only for this conversation and isn’t stored.</p>`;
-    const challenge = document.createElement('div');
-    challenge.className = 'jb-talk-challenge';
-    stage.append(button, panel, challenge);
-    const ui = {
-        label: button.querySelector('.jb-talk-label'),
-        time: panel.querySelector('.jb-talk-time'),
-        joy: panel.querySelector('.jb-talk-joy'),
-        you: panel.querySelector('.jb-talk-you'),
-    };
-
+export function createJoyVoice({ api, turnstileSiteKey, challengeMount }) {
+    const listeners = {};
+    const emit = (name, ...args) => (listeners[name] || []).forEach((fn) => fn(...args));
     let session = null;
-    const toggle = () => (session ? session.stop('client_end') : start());
-    button.addEventListener('click', toggle);
-    viewer.onOrbPress(toggle);
 
-    function setStatus(state) {
-        stage.classList.toggle('jb-talking', state !== 'idle');
-        button.dataset.state = state;
-        ui.label.textContent = state === 'idle' ? 'Talk to Joy' : state === 'connecting' ? 'Connecting…' : 'End';
-    }
-
-    function showMessage(text) {
-        stage.classList.add('jb-talking');
-        ui.joy.textContent = text;
-        ui.you.textContent = '';
-        ui.time.textContent = '';
-        setTimeout(() => { if (!session) stage.classList.remove('jb-talking'); }, 6000);
-    }
-
-    async function start() {
-        if (!window.AudioWorkletNode || !navigator.mediaDevices?.getUserMedia || !window.WebSocket) {
-            showMessage(MESSAGES.unsupported);
-            return;
-        }
-        session = createSession();
-        try {
-            await session.run();
-        } catch (err) {
-            const code = err && err.message;
-            session?.stop('error', true);
-            showMessage(MESSAGES[code] || MESSAGES.default);
-        }
-    }
-
-    function createSession() {
+    function createSession(page) {
         let ws = null, ctx = null, stream = null, capture = null, outGain = null, outAnalyser = null;
         let nextPlay = 0, sources = [], timer = null, ended = false;
         let micLevel = 0, waitingForReply = false, deadline = 0, raf = 0;
@@ -152,10 +99,8 @@ export function attachJoyTalk(viewer, { api, turnstileSiteKey }) {
 
         const self = {
             async run() {
-                setStatus('connecting');
-                ui.joy.textContent = '';
-                ui.you.textContent = '';
-                viewer.setOrb('connecting', 0);
+                emit('status', 'connecting');
+                emit('orb', 'connecting', 0);
 
                 // Audio first, inside the tap, so browsers allow sound and the mic
                 ctx = new AudioContext({ sampleRate: 48000 });
@@ -169,11 +114,11 @@ export function attachJoyTalk(viewer, { api, turnstileSiteKey }) {
                 }
                 if (ended) return;
 
-                const token = await challengeToken(turnstileSiteKey, challenge);
+                const token = await challengeToken(turnstileSiteKey, challengeMount);
                 const res = await fetch(`${api}/api/demo/session`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ turnstileToken: token }),
+                    body: JSON.stringify({ turnstileToken: token, page }),
                 });
                 const body = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(body.error || 'default');
@@ -198,7 +143,7 @@ export function attachJoyTalk(viewer, { api, turnstileSiteKey }) {
                 ws.onerror = () => self.stop('error');
                 tick();
             },
-            stop(reason, silent) {
+            stop(reason) {
                 if (ended) return;
                 ended = true;
                 cancelAnimationFrame(raf);
@@ -209,44 +154,30 @@ export function attachJoyTalk(viewer, { api, turnstileSiteKey }) {
                 sources.forEach((s) => { try { s.stop(); } catch { /* done */ } });
                 ctx && ctx.close().catch(() => {});
                 session = null;
-                viewer.setOrb('dormant', 0);
-                setStatus('idle');
-                if (!silent) {
-                    ui.time.textContent = '';
-                    if (reason === 'time_limit') {
-                        // Keep the captions up briefly so the visitor sees why it ended
-                        stage.classList.add('jb-talking');
-                        ui.you.textContent = 'That’s the end of the demo. Thanks for talking with Joy.';
-                        setTimeout(() => { if (!session) stage.classList.remove('jb-talking'); }, 5000);
-                    }
-                }
+                emit('orb', 'ambient', 0);
+                emit('status', 'idle');
+                emit('end', reason);
             },
         };
 
         function onEvent(msg) {
             if (msg.type === 'ready') {
-                setStatus('live');
+                emit('status', 'live');
                 deadline = Date.now() + msg.seconds * 1000;
-                timer = setInterval(() => {
-                    const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-                    ui.time.textContent = `· 0:${String(left).padStart(2, '0')}`;
-                }, 250);
+                timer = setInterval(() => emit('time', Math.max(0, Math.ceil((deadline - Date.now()) / 1000))), 250);
             } else if (msg.type === 'transcript' && msg.text) {
-                if (msg.role === 'user') {
-                    ui.you.textContent = `You: ${msg.text}`;
-                    if (msg.is_final) waitingForReply = true;
-                } else {
-                    ui.joy.textContent = cleanCaption(msg.text);
-                }
+                const text = msg.role === 'user' ? String(msg.text) : cleanCaption(msg.text);
+                if (msg.role === 'user' && msg.is_final) waitingForReply = true;
+                if (text) emit('caption', { role: msg.role === 'user' ? 'user' : 'joy', text, final: !!msg.is_final });
             } else if (msg.type === 'interrupted') {
-                // You started talking over Joy: stop her audio right away
+                // The visitor talked over Joy: stop her audio right away
                 sources.forEach((s) => { try { s.stop(); } catch { /* done */ } });
                 sources = [];
                 nextPlay = 0;
             } else if (msg.type === 'ended') {
                 self.stop(msg.reason);
             } else if (msg.type === 'error' || msg.type === 'voice_error') {
-                ui.joy.textContent = MESSAGES.default;
+                emit('error', MESSAGES.default);
             }
         }
 
@@ -268,7 +199,7 @@ export function attachJoyTalk(viewer, { api, turnstileSiteKey }) {
             src.onended = () => { sources = sources.filter((s) => s !== src); };
         }
 
-        // Mirror Joy's real orb states on the band
+        // Joy's real orb states: listening while you speak, thinking until she answers, speaking with her voice
         function tick() {
             if (ended) return;
             raf = requestAnimationFrame(tick);
@@ -277,22 +208,35 @@ export function attachJoyTalk(viewer, { api, turnstileSiteKey }) {
             for (let i = 0; i < levels.length; i++) sum += levels[i] * levels[i];
             const out = Math.min(1, Math.sqrt(sum / levels.length) * 5);
             const speaking = sources.length > 0 && ctx.currentTime < nextPlay;
-            if (!deadline) viewer.setOrb('connecting', 0);
-            else if (speaking) viewer.setOrb('speaking', out);
-            else if (micLevel > USER_SPEAKING_LEVEL) viewer.setOrb('listening', Math.min(1, micLevel));
-            else if (waitingForReply) viewer.setOrb('thinking', 0);
-            else viewer.setOrb('ambient', 0);
+            if (!deadline) emit('orb', 'connecting', 0);
+            else if (speaking) emit('orb', 'speaking', out);
+            else if (micLevel > USER_SPEAKING_LEVEL) emit('orb', 'listening', Math.min(1, micLevel));
+            else if (waitingForReply) emit('orb', 'thinking', 0);
+            else emit('orb', 'ambient', 0);
         }
 
         return self;
     }
 
     return {
-        dispose() {
-            if (session) session.stop('disposed', true);
-            button.remove();
-            panel.remove();
-            challenge.remove();
+        on(name, fn) { (listeners[name] = listeners[name] || []).push(fn); },
+        get active() { return !!session; },
+        async start(page) {
+            if (session) return;
+            if (!window.AudioWorkletNode || !navigator.mediaDevices?.getUserMedia || !window.WebSocket) {
+                emit('error', MESSAGES.unsupported);
+                return;
+            }
+            const s = createSession(page);
+            session = s;
+            try {
+                await s.run();
+            } catch (err) {
+                const code = err && err.message;
+                s.stop('error');
+                emit('error', MESSAGES[code] || MESSAGES.default);
+            }
         },
+        stop() { if (session) session.stop('client_end'); },
     };
 }

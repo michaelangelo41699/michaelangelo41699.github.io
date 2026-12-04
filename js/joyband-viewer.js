@@ -151,7 +151,7 @@ function orbGlow(state, level, now) {
 }
 const LISTENING_TINT = new THREE.Color('#ff7a1a');
 
-export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = false, colorway = 'stealth', surface = 'matte', talk = null } = {}) {
+export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = false, colorway = 'stealth', surface = 'matte' } = {}) {
     host.innerHTML = `
         <div class="jb-stage">
             <canvas class="jb-canvas" aria-label="Interactive 3D model of JoyBand"></canvas>
@@ -408,18 +408,21 @@ export function mountJoyBand(host, { model, accent = '#7cf2d0', reduceMotion = f
         onOrbPress(fn) { orbPress = fn; },
     };
 
-    // "Talk to Joy" loads only when the demo is configured for this page
-    let talkHandle = null;
-    if (talk && talk.api && talk.turnstileSiteKey) {
-        import('./joy-talk.js?v=20261203f')
-            .then(({ attachJoyTalk }) => { if (alive) talkHandle = attachJoyTalk(handle, talk); })
-            .catch((err) => console.warn('Talk to Joy failed to load', err));
-    }
+    // Where the band's orb is on screen, so Joy can fly into it (null until the model loads or when off screen)
+    const orbBox = new THREE.Box3(), orbCenter = new THREE.Vector3();
+    handle.orbScreen = () => {
+        const orb = parts.find((p) => p.id === 'Orb_Frosted_PC');
+        if (!orb) return null;
+        orbBox.setFromObject(orb.mesh).getCenter(orbCenter).project(camera);
+        const r = canvas.getBoundingClientRect();
+        if (!r.width || orbCenter.z > 1) return null;
+        return { x: r.left + (orbCenter.x + 1) / 2 * r.width, y: r.top + (1 - orbCenter.y) / 2 * r.height };
+    };
 
     return {
+        ...handle,
         dispose() {
             alive = false;
-            if (talkHandle) talkHandle.dispose();
             cancelAnimationFrame(raf);
             ro.disconnect();
             io.disconnect();

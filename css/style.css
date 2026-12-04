@@ -1859,3 +1859,88 @@ canvas {
 /* The project page's paragraph width limit shouldn't apply inside the 3D viewer */
 .case-body .jb-stage p { max-width: none; }
 .case-body .jb-stage .jb-hint { margin: 0; }
+
+/* ============================= */
+/* Joy, floating on the site     */
+/* ============================= */
+/* The always-there way to reach her */
+.joy-call {
+    position: fixed;
+    top: 50px;
+    right: 40px;
+    z-index: 1500;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 18px 10px 14px;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    color: #fff;
+    background: rgba(40, 8, 6, 0.55);
+    border: 1px solid rgba(255, 110, 60, 0.6);
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    touch-action: manipulation;
+}
+.joy-call:hover { background: rgba(90, 18, 10, 0.65); }
+.joy-call:focus-visible { outline: 2px solid #ff8a4a; outline-offset: 3px; }
+.joy-call-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff5530; box-shadow: 0 0 12px #ff5530; }
+.joy-call[data-state="connecting"] .joy-call-dot { animation: joy-pulse 0.6s ease-in-out infinite; }
+.joy-call[data-state="live"] { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.45); }
+.joy-call[data-state="live"] .joy-call-dot { animation: joy-pulse 1.2s ease-in-out infinite; }
+@keyframes joy-pulse { 50% { opacity: 0.35; } }
+
+/* Joy above project pages and the resume */
+.joy-float {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1400;
+    width: 132px;
+    height: 132px;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transform-origin: 50% 50%;
+    -webkit-tap-highlight-color: transparent;
+}
+.joy-float[hidden] { display: none; }
+.joy-float canvas { width: 132px; height: 132px; display: block; pointer-events: none; }
+.joy-float:focus-visible { outline: 2px solid #ff8a4a; outline-offset: -20px; }
+
+/* What Joy and the visitor say, next to wherever Joy is */
+.joy-bubble {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1450;
+    box-sizing: border-box;
+    width: min(330px, calc(100vw - 32px));
+    padding: 12px 14px 12px;
+    color: #fff;
+    background: rgba(10, 6, 6, 0.9);
+    border: 1px solid rgba(255, 110, 60, 0.38);
+    border-radius: 14px;
+    box-shadow: 0 0 30px rgba(255, 70, 30, 0.18);
+    backdrop-filter: blur(8px);
+}
+.joy-bubble-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #ff9a62; }
+.joy-bubble-time { color: rgba(255, 255, 255, 0.55); letter-spacing: 1px; }
+.joy-bubble-end { margin-left: auto; padding: 3px 10px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #fff; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; cursor: pointer; }
+.joy-bubble-joy { margin: 0 0 6px; font-size: 15px; line-height: 1.45; }
+.joy-bubble-you { margin: 0 0 8px; font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, 0.6); }
+.joy-bubble-joy:empty, .joy-bubble-you:empty { display: none; }
+.joy-bubble-note { margin: 0; font-size: 11px; line-height: 1.4; color: rgba(255, 255, 255, 0.42); }
+
+@media (max-width: 768px) {
+    /* On phones the button is a round ember just above the bottom menu, clear of the page text and close buttons */
+    .joy-call { top: auto; bottom: 88px; right: 16px; width: 50px; height: 50px; padding: 0; justify-content: center; }
+    .joy-call-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .joy-call-dot { width: 14px; height: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .joy-call-dot { animation: none !important; }
+}
