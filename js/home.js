@@ -10,7 +10,7 @@ export const HOME = {
     // "project" makes the chip open that project and light up the brain on hover
     chips: [
         { label: 'Neuromorphic research', project: 'NEUROMORPHIC' },
-        { label: 'Joy, an AI companion', project: 'JOY' },
+        { label: 'Joy, an AI life assistant', project: 'JOY' },
         { label: 'Software Lead, F.O.R.G.E.', project: 'FORGE' }
     ],
     stats: [
