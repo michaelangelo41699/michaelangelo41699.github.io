@@ -101,6 +101,56 @@ export const PROJECTS = [
         note: 'Research in progress. The code is private for now.',
     },
     {
+        id: 'STUDY',
+        title: 'Study Simulators',
+        kicker: 'Cognitive engineering · Built for my classmates',
+        hook: 'Practice exams that never run out of questions, designed around how students actually learn and where they slip.',
+        accent: '#5b8cff',
+        region: [0.0, 0.02, -0.08],
+        cover: 'covers/study.jpg',
+        cardCover: 'covers/study-card.jpg',
+        coverAlt: 'Line drawings of lab glassware from the CHEM 1109 simulator on graph paper',
+        tags: ['JavaScript', 'Pyodide', 'Learning science', 'GitHub Pages'],
+        facts: [
+            ['Role', 'Designer and developer'],
+            ['Courses', 'Calculus I, ENGR 102, CHEM 1309, CHEM 1109 Lab'],
+            ['Built with', 'HTML, JavaScript, Pyodide (Python in the browser)'],
+            ['Used by', 'Classmates; posted to the ENGR 102 course Canvas'],
+        ],
+        intro: 'I noticed classmates who understood the material still freezing on exams. They hadn\'t failed to study; they had studied in a way that didn\'t match how the exam tests them. Rereading notes feels productive, but recalling a method under a clock is a different skill. So I started building simulators for my own courses, designed around how people actually learn and where they actually slip, and shared them with my classes.',
+        sections: [
+            {
+                heading: 'How they\'re designed',
+                items: [
+                    'Retrieval, not rereading: every page is built around answering, not reviewing, because recall is what an exam measures.',
+                    'New numbers every time: each question regenerates with fresh values, so you learn the method instead of memorizing an answer.',
+                    'Real exam conditions: timed simulations in the same format and point values as the real exam.',
+                    'Trigger, steps, and why: each problem type shows how to recognize it, the steps, and why each step works, so students can handle variations.',
+                    'Built from real mistakes: traps and a "slip catcher" that names the exact error, drawn from the mistakes students actually make.',
+                ],
+            },
+            {
+                heading: 'The simulators',
+                items: [
+                    'Calculus I, Exam 4: 58 questions and about 120 cases, with a sketch pad for graphing and a 20-question timed simulator.',
+                    'ENGR 102 (Python), Exam 2: code tracing, fill in the blank and code writing, with every program checked by running real Python in the browser.',
+                    'CHEM 1309, Exam 3: 53 question types and about 130 cases, with speed drills and a slip catcher.',
+                    'CHEM 1109 Lab Final: a name-that-glassware drill, five experiments on one page each, an equation sheet solved for every unknown, and a timed 48-point exam.',
+                ],
+            },
+            {
+                heading: 'How classmates used it',
+                text: 'My ENGR 102 instructor posted the simulator to the course Canvas for the class. Classmates started messaging me while they studied with it. One told me it earned them a 100; another said they wouldn\'t have done well without it. That\'s the part of engineering I care about most: paying attention to how other people think and struggle, and designing for that instead of for myself.',
+            },
+        ],
+        gallery: [],
+        links: [
+            { label: 'Open the simulators', href: 'https://michaelangelo41699.github.io/study-simulators/', primary: true },
+            { label: 'View source code', href: 'https://github.com/michaelangelo41699/study-simulators' },
+        ],
+        note: 'Everything runs in the browser and progress saves locally, so nothing is sent anywhere.',
+    },
+    {
         id: 'JOY',
         title: 'Joy',
         kicker: 'AI companion · Lead Developer',
