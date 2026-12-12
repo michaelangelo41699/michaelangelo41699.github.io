@@ -115,7 +115,7 @@ export const PROJECTS = [
             ['Role', 'Designer and developer'],
             ['Courses', 'Calculus I, ENGR 102, CHEM 1309, CHEM 1109 Lab'],
             ['Built with', 'HTML, JavaScript, Pyodide (Python in the browser)'],
-            ['Used by', 'Classmates; posted to the ENGR 102 course Canvas'],
+            ['Used by', 'Classmates; announced on the ENGR 102 course Canvas'],
         ],
         intro: 'I noticed classmates who understood the material still freezing on exams. They hadn\'t failed to study; they had studied in a way that didn\'t match how the exam tests them. Rereading notes feels productive, but recalling a method under a clock is a different skill. So I started building simulators for my own courses, designed around how people actually learn and where they actually slip, and shared them with my classes.',
         sections: [
@@ -140,7 +140,7 @@ export const PROJECTS = [
             },
             {
                 heading: 'How classmates used it',
-                text: 'My ENGR 102 instructor posted the simulator to the course Canvas for the class. Classmates started messaging me while they studied with it. One told me it earned them a 100; another said they wouldn\'t have done well without it. That\'s the part of engineering I care about most: paying attention to how other people think and struggle, and designing for that instead of for myself.',
+                text: 'My ENGR 102 instructor announced the simulator on the course Canvas for every student to use, with a thank-you shout-out to me. Classmates started messaging me while they studied with it. One told me it earned them a 100; another said they wouldn\'t have done well without it. That\'s the part of engineering I care about most: paying attention to how other people think and struggle, and designing for that instead of for myself.',
             },
         ],
         gallery: [],
